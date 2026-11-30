@@ -9,7 +9,6 @@ class ParsedItem(BaseModel):
         description="Item name as spoken or normalized in English."
     )
     catalog_match_name: Optional[str] = Field(
-        default=None,
         description=(
             "Exact matching catalog item name if matched: "
             "'Basmati Rice', 'Aashirvaad Atta', 'Toor Dal', 'Sunflower Oil', or 'Sugar'. "
@@ -17,15 +16,12 @@ class ParsedItem(BaseModel):
         ),
     )
     quantity: float = Field(
-        default=1.0,
-        description="Final corrected numeric quantity after resolving self-corrections and Indian fractions (paav=0.25, aadha=0.5, paune=0.75, dedh=1.5, dhai=2.5).",
+        description="Final corrected numeric quantity after resolving self-corrections and Indian fractions (paav=0.25, aadha=0.5, paune=0.75, dedh=1.5, dhai=2.5). Use 1.0 if omitted.",
     )
     unit: str = Field(
-        default="kg",
-        description="Unit such as 'kg', 'L', 'pcs', 'packet'.",
+        description="Unit such as 'kg', 'L', 'pcs', 'packet'. Use 'kg' if omitted.",
     )
     unit_price: Optional[float] = Field(
-        default=None,
         description="Spoken unit price in INR if explicitly provided by the speaker, otherwise null.",
     )
 
@@ -45,31 +41,24 @@ class VoiceIntentResult(BaseModel):
         description="Clean verbatim transcript of what the user said."
     )
     language: Literal["en-IN", "hi-IN", "te-IN"] = Field(
-        default="en-IN",
-        description="Primary spoken language/accent code for TTS read-back.",
+        description="Primary spoken language/accent code for TTS read-back. Default to 'en-IN' if unclear.",
     )
     customer_query: Optional[str] = Field(
-        default=None,
-        description="Customer name or disambiguating descriptor mentioned (e.g., 'Priya', 'Ramesh', 'Ramesh Colony', 'Plumber').",
+        description="Customer name or disambiguating descriptor mentioned (e.g., 'Priya', 'Ramesh', 'Ramesh Colony', 'Plumber'), or null if none.",
     )
     items: list[ParsedItem] = Field(
-        default_factory=list,
-        description="List of items to add to credit/bill after resolving any self-corrections.",
+        description="List of items to add to credit/bill after resolving any self-corrections. Return [] if none.",
     )
     cash_received: float = Field(
-        default=0.0,
-        description="Cash payment received from customer in INR (e.g., '500 rupaye jama karo' -> 500).",
+        description="Cash payment received from customer in INR (e.g., '500 rupaye jama karo' -> 500). Return 0.0 if none.",
     )
     send_whatsapp: bool = Field(
-        default=False,
-        description="True if user asked to send a WhatsApp reminder or bill.",
+        description="True if user asked to send a WhatsApp reminder or bill, otherwise false.",
     )
     provided_price: Optional[float] = Field(
-        default=None,
-        description="If intent is PRICE_REPLY, the numeric INR unit price provided by the user.",
+        description="If intent is PRICE_REPLY, the numeric INR unit price provided by the user, otherwise null.",
     )
     confidence: float = Field(
-        default=0.95,
         description="Confidence score between 0.0 and 1.0.",
     )
 
